@@ -6,7 +6,7 @@ const entries = Object.entries(SPRITES) as [string, Sprite][];
 describe("sprite data", () => {
   it("exposes every sprite the entities need", () => {
     expect(Object.keys(SPRITES).sort()).toEqual(
-      ["ghost", "heart", "plant", "star", "starBright", "tetris", "wall", "win"].sort()
+      ["ghost", "heart", "phase", "plant", "star", "starBright", "tetris", "trap", "wall", "win"].sort()
     );
   });
 

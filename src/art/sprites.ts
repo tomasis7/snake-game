@@ -159,6 +159,46 @@ const WIN_ROWS = [
   "PP..............",
 ];
 
+// Glowing portal ring — the phase power-up.
+const PHASE_ROWS = [
+  "......OOOO......",
+  "....OOCCCCOO....",
+  "...OCCCCCCCCO...",
+  "..OCCCWWWWCCCO..",
+  ".OCCWW....WWCCO.",
+  ".OCW........WCO.",
+  "OCCW........WCCO",
+  "OCW..........WCO",
+  "OCW..........WCO",
+  "OCCW........WCCO",
+  ".OCW........WCO.",
+  ".OCCWW....WWCCO.",
+  "..OCCCWWWWCCCO..",
+  "...OCCCCCCCCO...",
+  "....OOCCCCOO....",
+  "......OOOO......",
+];
+
+// Spiky sea-mine — the robot-trap power-up.
+const TRAP_ROWS = [
+  ".......KK.......",
+  ".K.....KK.....K.",
+  "..K....KK....K..",
+  "...K...KK...K...",
+  "....KKKKKKKK....",
+  "...KDDDDDDDDK...",
+  "..KDDRRRRRRDDK..",
+  ".KDDRRRWWRRRDDK.",
+  ".KDDRRRWWRRRDDK.",
+  "..KDDRRRRRRDDK..",
+  "...KDDDDDDDDK...",
+  "....KKKKKKKK....",
+  "...K...KK...K...",
+  "..K....KK....K..",
+  ".K.....KK.....K.",
+  ".......KK.......",
+];
+
 export const SPRITES: Record<string, Sprite> = {
   star: {
     rows: STAR_ROWS,
@@ -198,5 +238,13 @@ export const SPRITES: Record<string, Sprite> = {
   win: {
     rows: WIN_ROWS,
     palette: { P: "#8a6b3d", K: "#1a1a1a", W: "#f4f4f4" },
+  },
+  phase: {
+    rows: PHASE_ROWS,
+    palette: { O: "#10233a", C: "#35c4ff", W: "#eafaff" },
+  },
+  trap: {
+    rows: TRAP_ROWS,
+    palette: { K: "#101014", D: "#6b1020", R: "#e8384f", W: "#ffd0d6" },
   },
 };
