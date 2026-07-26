@@ -13,6 +13,12 @@ import {
   decideDirection,
   fallbackDir,
 } from "./ai/pathfinding";
+import { speedBoostValueCells } from "./movementModel";
+
+// Pickup worth in forward cells (the ROI currency the robot targets on).
+const SPEED_VALUE = speedBoostValueCells(); // 8
+const PHASE_VALUE = 6;
+const HEART_VALUE = 4;
 
 export interface RobotContext {
   entities: Entity[];
@@ -108,11 +114,12 @@ export class RobotPlayer extends Player {
       if (e.isRemoved) continue;
       const { col, row } = toGrid(e.position.x, e.position.y);
       if (col < minCol - 2 || col > maxCol) continue;
-      if (e instanceof Star || e instanceof PhaseOrb) {
-        // Speed and phase are the pickups worth a detour.
-        pickups.push({ pos: { col, row }, value: 3 });
+      if (e instanceof Star) {
+        pickups.push({ pos: { col, row }, value: SPEED_VALUE });
+      } else if (e instanceof PhaseOrb) {
+        pickups.push({ pos: { col, row }, value: PHASE_VALUE });
       } else if (e instanceof Heart) {
-        pickups.push({ pos: { col, row }, value: 1 });
+        pickups.push({ pos: { col, row }, value: HEART_VALUE });
       } else if (e instanceof TrapItem || e instanceof WinBlock) {
         // The trap only helps the human; the finish is not an obstacle.
         // Neither is a pickup or a cell to avoid for the robot.

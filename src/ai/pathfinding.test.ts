@@ -75,46 +75,64 @@ describe("fallbackDir", () => {
   });
 });
 
-describe("decideDirection", () => {
-  it("heads toward the only pickup", () => {
+describe("decideDirection (ROI)", () => {
+  it("chases a close boost that beats its detour cost", () => {
     const world = makeWorld();
+    // Boost 2 rows up (net 8 - 4 = 4 > 0): deviate up toward it.
     const d = decideDirection(world, { col: 2, row: 5 }, RIGHT, [
-      { pos: { col: 2, row: 2 }, value: 3 },
+      { pos: { col: 2, row: 3 }, value: 8 },
     ]);
     expect(d).toEqual({ dx: 0, dy: -1 });
   });
 
-  it("prefers a star (value 3) over a slightly closer heart (value 1)", () => {
+  it("ignores a far boost whose detour costs more than it is worth", () => {
     const world = makeWorld();
-    // Heart at distance 4 (score 4/1=4), star at distance 6 (score 6/3=2) -> star wins
-    const d = decideDirection(world, { col: 5, row: 5 }, RIGHT, [
-      { pos: { col: 5, row: 9 }, value: 1 },
-      { pos: { col: 11, row: 5 }, value: 3 },
+    // Boost 5 rows down (net 8 - 10 = -2 < 0): run straight.
+    const d = decideDirection(world, { col: 2, row: 5 }, RIGHT, [
+      { pos: { col: 2, row: 10 }, value: 8 },
     ]);
     expect(d).toEqual({ dx: 1, dy: 0 });
   });
 
-  it("doubles the value of pickups near the rival head", () => {
+  it("prefers the higher-net pickup", () => {
     const world = makeWorld();
-    // Two equal hearts; the one near the rival becomes contested (value x2) and wins
+    // Up: 2 off, net 4. Down: 1 off, net 6 -> down wins.
+    const d = decideDirection(world, { col: 5, row: 5 }, RIGHT, [
+      { pos: { col: 5, row: 3 }, value: 8 },
+      { pos: { col: 5, row: 6 }, value: 8 },
+    ]);
+    expect(d).toEqual({ dx: 0, dy: 1 });
+  });
+
+  it("runs straight when no pickup is worth a detour", () => {
+    const world = makeWorld();
+    const d = decideDirection(world, { col: 5, row: 5 }, RIGHT, [
+      { pos: { col: 7, row: 10 }, value: 8 }, // 5 off-line, net -2
+    ]);
+    expect(d).toEqual({ dx: 1, dy: 0 });
+  });
+
+  it("ignores pickups behind and pushes right", () => {
+    const world = makeWorld();
+    const d = decideDirection(world, { col: 10, row: 5 }, RIGHT, [
+      { pos: { col: 2, row: 5 }, value: 8 },
+    ]);
+    expect(d).toEqual({ dx: 1, dy: 0 });
+  });
+
+  it("steals a break-even pickup sitting next to the rival head", () => {
+    const world = makeWorld();
+    // Both 4 off-line (net 0); the one by the rival gets +2 and wins.
     const d = decideDirection(
       world,
       { col: 10, row: 5 },
       RIGHT,
       [
-        { pos: { col: 10, row: 1 }, value: 1 },
-        { pos: { col: 10, row: 9 }, value: 1 },
+        { pos: { col: 10, row: 1 }, value: 8 },
+        { pos: { col: 10, row: 9 }, value: 8 },
       ],
-      { col: 10, row: 10 } // rival next to the bottom heart
+      { col: 10, row: 10 }
     );
     expect(d).toEqual({ dx: 0, dy: 1 });
-  });
-
-  it("ignores pickups far behind and pushes right instead", () => {
-    const world = makeWorld();
-    const d = decideDirection(world, { col: 10, row: 5 }, RIGHT, [
-      { pos: { col: 2, row: 5 }, value: 3 }, // 8 cols behind — must be ignored
-    ]);
-    expect(d).toEqual({ dx: 1, dy: 0 });
   });
 });

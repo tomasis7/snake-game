@@ -113,9 +113,12 @@ export function fallbackDir(
   return currentDir;
 }
 
-// Target choice: pickups scored by manhattanDistance / value (lower = better).
-// Pickups near the rival's head count double — contest what the human wants.
-// Pickups more than 2 columns behind are ignored (the camera scrolls right).
+// Return-on-investment targeting. `value` is a pickup's worth in forward cells;
+// a pickup `d` rows off the line costs 2d cells to fetch, so its net is
+// `value - 2·offLine`. Only pickups ahead with positive net are worth chasing;
+// the best net wins, otherwise the robot runs straight for the goal — the same
+// strategy a skilled human plays. A pickup next to the rival's head gets a small
+// steal bonus.
 export function decideDirection(
   world: AIWorld,
   start: GridPos,
@@ -123,24 +126,24 @@ export function decideDirection(
   pickups: Pickup[],
   rivalHead?: GridPos
 ): Dir {
-  const scored = pickups
-    .filter((p) => p.pos.col >= start.col - 2)
+  const candidates = pickups
+    .filter((p) => p.pos.col >= start.col)
     .map((p) => {
-      let value = p.value;
+      const offLine = Math.abs(p.pos.row - start.row);
+      let net = p.value - 2 * offLine;
       if (rivalHead) {
         const rivalDist =
           Math.abs(p.pos.col - rivalHead.col) +
           Math.abs(p.pos.row - rivalHead.row);
-        if (rivalDist <= 8) value *= 2;
+        if (rivalDist <= 3) net += 2;
       }
-      const dist =
-        Math.abs(p.pos.col - start.col) + Math.abs(p.pos.row - start.row);
-      return { pos: p.pos, score: dist / value };
+      return { pos: p.pos, net };
     })
-    .sort((a, b) => a.score - b.score);
+    .filter((c) => c.net > 0)
+    .sort((a, b) => b.net - a.net);
 
-  for (const t of scored.slice(0, 4)) {
-    const step = bfsFirstStep(world, start, t.pos, currentDir);
+  for (const c of candidates.slice(0, 4)) {
+    const step = bfsFirstStep(world, start, c.pos, currentDir);
     if (step) return step;
   }
 
