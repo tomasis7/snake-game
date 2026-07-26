@@ -18,6 +18,8 @@ export class Player extends Entity {
   private trailStrokeColor: string;
   private moveTimer: number;
   private stunnedUntil: number = 0;
+  private speedBoostUntil: number = 0;
+  public hasShield: boolean = false;
   protected nextDirection: p5.Vector;
   private keyBindings: KeyBindings;
 
@@ -37,6 +39,28 @@ export class Player extends Entity {
   // Freezes this racer's movement for the given duration (a hazard penalty).
   public applyStun(durationMs: number): void {
     this.stunnedUntil = Date.now() + durationMs;
+  }
+
+  // Speed power-up: the move timer advances faster while active, so the snake
+  // steps (and its interpolated slide) speeds up.
+  public applySpeedBoost(durationMs: number): void {
+    this.speedBoostUntil = Date.now() + durationMs;
+  }
+
+  private speedFactor(): number {
+    return Date.now() < this.speedBoostUntil ? 1.6 : 1;
+  }
+
+  // Shield power-up: absorbs the next hazard hit.
+  public applyShield(): void {
+    this.hasShield = true;
+  }
+
+  // Spends the shield if one is up; returns whether a hit was absorbed.
+  public consumeShield(): boolean {
+    if (!this.hasShield) return false;
+    this.hasShield = false;
+    return true;
   }
 
   constructor(
@@ -98,7 +122,7 @@ export class Player extends Entity {
     if (Date.now() < this.stunnedUntil) {
       return;
     }
-    this.moveTimer += deltaTime;
+    this.moveTimer += deltaTime * this.speedFactor();
     if (this.moveTimer >= 200) {
       this.moveTimer = -100;
 
