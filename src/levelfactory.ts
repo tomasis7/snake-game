@@ -6,6 +6,8 @@ import { Plant } from "./plant";
 import { Ghost } from "./ghost";
 import { TetrisBlock } from "./tetrisBlocks";
 import { WinBlock } from "./winBlock";
+import { PhaseOrb } from "./phaseOrb";
+import { TrapItem } from "./trapItem";
 
 export interface LevelConfig {
   layout: number[][];
@@ -1017,6 +1019,7 @@ export class LevelFactory {
     const entities: Entity[] = [];
 
     // Mappning av siffror till entiteter
+    // 8 = phaseOrb, 9 = trapItem
     const ENTITY_MAP: { [key: number]: (x: number, y: number) => Entity } = {
       1: (x, y) => new Block(x, y),
       2: (x, y) => new Star(x, y),
@@ -1025,7 +1028,14 @@ export class LevelFactory {
       5: (x, y) => new Ghost(x, y),
       6: (x, y) => new TetrisBlock(x, y),
       7: (x, y) => new WinBlock(x, y),
+      8: (x, y) => new PhaseOrb(x, y),
+      9: (x, y) => new TrapItem(x, y),
     };
+
+    // Reuse a slice of the star spawns for the new power-ups so every level has
+    // speed/phase/trap variety without hand-editing the giant layout arrays:
+    // every 4th star becomes a phase orb, the one after that a trap.
+    let starIndex = 0;
 
     // loopa över level och skapa alla entiteter
     for (let row = 0; row < level.length; row++) {
@@ -1033,6 +1043,19 @@ export class LevelFactory {
         const entityType = level[row][col];
         const x = col * this.gridSize + this.gridSize / 2;
         const y = row * this.gridSize + this.gridSize / 2;
+
+        if (entityType === 2) {
+          const slot = starIndex % 4;
+          starIndex++;
+          if (slot === 0) {
+            entities.push(new PhaseOrb(x, y));
+          } else if (slot === 1) {
+            entities.push(new TrapItem(x, y));
+          } else {
+            entities.push(new Star(x, y));
+          }
+          continue;
+        }
 
         // Skapa entitet om den finns i mappningen
         if (ENTITY_MAP[entityType]) {
