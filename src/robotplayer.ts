@@ -2,6 +2,8 @@ import { Player } from "./player";
 import { Entity } from "./entity";
 import { Star } from "./star";
 import { Heart } from "./heart";
+import { PhaseOrb } from "./phaseOrb";
+import { TrapItem } from "./trapItem";
 import { WinBlock } from "./winBlock";
 import {
   AIWorld,
@@ -106,11 +108,15 @@ export class RobotPlayer extends Player {
       if (e.isRemoved) continue;
       const { col, row } = toGrid(e.position.x, e.position.y);
       if (col < minCol - 2 || col > maxCol) continue;
-      if (e instanceof Star) {
+      if (e instanceof Star || e instanceof PhaseOrb) {
+        // Speed and phase are the pickups worth a detour.
         pickups.push({ pos: { col, row }, value: 3 });
       } else if (e instanceof Heart) {
         pickups.push({ pos: { col, row }, value: 1 });
-      } else if (!(e instanceof WinBlock)) {
+      } else if (e instanceof TrapItem || e instanceof WinBlock) {
+        // The trap only helps the human; the finish is not an obstacle.
+        // Neither is a pickup or a cell to avoid for the robot.
+      } else {
         // Blocks, tetris blocks, plants, ghosts: all cells to avoid.
         world.blocked.add(cellKey(col, row));
       }
